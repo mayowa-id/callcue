@@ -1,0 +1,4 @@
+export interface ProjectSummary { folderName: string; folderPath: string; filesIndexed: number; passagesIndexed: number }
+export interface CueResult { answer: string; sourcePath: string | null; matchedText: string | null; score: number }
+export interface QuestionHistoryItem { id: string; question: string; answer: string; sourcePath: string | null; createdAt: string }
+export interface CallCueApi { selectProjectFolder(): Promise<{cancelled:boolean; folderPath?:string; folderName?:string}>; indexProject(path:string):Promise<ProjectSummary>; askQuestion(question:string):Promise<CueResult>; getHistory():Promise<QuestionHistoryItem[]>; clearHistory():Promise<void>; showCue():Promise<void>; hideCue():Promise<void>; updateCue(result:CueResult):Promise<void>; onCue(callback:(result:CueResult)=>void):()=>void }

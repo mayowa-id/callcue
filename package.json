@@ -1,0 +1,12 @@
+{
+  "name": "callcue",
+  "version": "1.0.0",
+  "description": "Local project context cues for Windows",
+  "main": "./out/main/index.js",
+  "author": "CallCue",
+  "license": "MIT",
+  "scripts": { "dev": "electron-vite dev", "build": "electron-vite build", "build:win": "npm run build && electron-builder --win nsis", "preview": "electron-vite preview" },
+  "dependencies": { "@vitejs/plugin-react": "latest", "electron": "latest", "react": "latest", "react-dom": "latest" },
+  "devDependencies": { "@types/node": "latest", "@types/react": "latest", "@types/react-dom": "latest", "electron-builder": "latest", "electron-vite": "latest", "typescript": "latest", "vite": "latest" },
+  "build": { "appId": "com.callcue.app", "productName": "CallCue", "directories": { "output": "release" }, "files": ["out/**/*"], "win": { "target": "nsis" }, "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true } }
+}
