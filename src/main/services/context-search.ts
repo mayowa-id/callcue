@@ -1,0 +1,22 @@
+import type { CueResult } from '../../shared/types';
+
+export interface ContextPassage { text: string; sourcePath: string; terms: string[] }
+const stopWords = new Set(['the', 'and', 'for', 'with', 'what', 'does', 'this', 'that', 'are', 'how', 'where', 'which', 'use', 'about']);
+
+export function tokenize(value: string): string[] {
+  return value.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(term => term.length > 2 && !stopWords.has(term));
+}
+
+export function searchContext(question: string, passages: ContextPassage[]): CueResult {
+  const queryTerms = tokenize(question);
+  if (!queryTerms.length) return { answer: 'Ask a question about the indexed project.', sourcePath: null, matchedText: null, score: 0 };
+  let best: (ContextPassage & { score: number }) | undefined;
+  for (const passage of passages) {
+    const hits = queryTerms.filter(term => passage.terms.includes(term)).length;
+    const phraseBonus = passage.text.toLowerCase().includes(question.toLowerCase()) ? 3 : 0;
+    const score = hits + phraseBonus;
+    if (!best || score > best.score) best = { ...passage, score };
+  }
+  if (!best || best.score < 1) return { answer: 'No relevant project context was found.', sourcePath: null, matchedText: null, score: 0 };
+  return { answer: best.text, sourcePath: best.sourcePath, matchedText: best.text, score: best.score };
+}
