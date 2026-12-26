@@ -1,0 +1,1 @@
+The application is deployed on Railway. Production health is monitored after deployments. Database schema changes are introduced through controlled migrations.
