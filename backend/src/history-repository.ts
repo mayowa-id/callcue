@@ -8,9 +8,10 @@ export async function listHistory(): Promise<QuestionHistory[]> {
 }
 
 export async function addHistory(input: { question: string; answer: string; sourcePath?: string | null }) {
+  if (!input.question.trim() || !input.answer.trim()) return;
   const orm = await getDatabase();
   const em = orm.em.fork();
-  em.create(QuestionHistory, { id: randomUUID(), ...input, sourcePath: input.sourcePath ?? undefined });
+  em.create(QuestionHistory, { id: randomUUID(), question: input.question.trim(), answer: input.answer.trim(), sourcePath: input.sourcePath ?? undefined, createdAt: new Date() });
   await em.flush();
   const old = await em.find(QuestionHistory, {}, { orderBy: { createdAt: 'DESC' }, offset: 20 });
   if (old.length) { em.remove(old); await em.flush(); }
