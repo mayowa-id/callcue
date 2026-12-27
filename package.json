@@ -16,7 +16,6 @@
     "@mikro-orm/core": "^6.4.16",
     "@mikro-orm/sqlite": "^6.4.16",
     "@vitejs/plugin-react": "latest",
-    "electron": "latest",
     "react": "latest",
     "react-dom": "latest"
   },
@@ -24,6 +23,7 @@
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "electron": "latest",
     "electron-builder": "latest",
     "electron-vite": "^6.0.0",
     "typescript": "latest",
