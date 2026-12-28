@@ -5,6 +5,7 @@
   "main": "./out/main/index.js",
   "author": "CallCue",
   "license": "MIT",
+  "engines": { "node": ">=22 <26" },
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
@@ -13,7 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
+    "@vitejs/plugin-react": "5.0.4",
     "react": "latest",
     "better-sqlite3": "^11.10.0",
     "react-dom": "latest"
@@ -26,7 +27,7 @@
     "electron-builder": "latest",
     "electron-vite": "^6.0.0",
     "typescript": "latest",
-    "vite": "latest",
+    "vite": "7.2.2",
     "vitest": "^5.1.2"
   },
   "build": {
