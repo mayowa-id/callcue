@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import { promises as fs } from 'node:fs'; import path from 'node:path';
 import type { CueResult, ProjectSummary, QuestionHistoryItem } from '../shared/types';
