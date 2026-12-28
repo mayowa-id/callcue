@@ -2,9 +2,16 @@ import type { CueResult } from '../../shared/types';
 
 export interface ContextPassage { text: string; sourcePath: string; terms: string[] }
 const stopWords = new Set(['the', 'and', 'for', 'with', 'what', 'does', 'this', 'that', 'are', 'how', 'where', 'which', 'use', 'about']);
+function normalizeTerm(term: string): string {
+  if (term.endsWith('ies') && term.length > 4) return `${term.slice(0, -3)}y`;
+  if (term.endsWith('ing') && term.length > 5) return term.slice(0, -3);
+  if (term.endsWith('ed') && term.length > 4) return term.slice(0, -2);
+  if (term.endsWith('s') && !term.endsWith('ss') && term.length > 3) return term.slice(0, -1);
+  return term;
+}
 
 export function tokenize(value: string): string[] {
-  return value.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(term => term.length > 2 && !stopWords.has(term));
+  return value.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(term => term.length > 2 && !stopWords.has(term)).map(normalizeTerm);
 }
 
 export function searchContext(question: string, passages: ContextPassage[]): CueResult {
