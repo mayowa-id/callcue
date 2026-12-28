@@ -1,25 +1,14 @@
-import { MikroORM } from '@mikro-orm/sqlite';
+import Database from 'better-sqlite3';
 import path from 'node:path';
 import { app } from 'electron';
-import { QuestionHistory } from './entities/question-history';
 
-let ormPromise: ReturnType<typeof MikroORM.init> | undefined;
-
-export function getDatabase() {
-  if (!ormPromise) {
-    ormPromise = MikroORM.init({
-      entities: [QuestionHistory],
-      dbName: path.join(app.getPath('userData'), 'callcue.sqlite'),
-      allowGlobalContext: false,
-    }).then(async orm => { await orm.schema.updateSchema(); return orm; });
+let database: Database.Database | undefined;
+export function getDatabase(): Database.Database {
+  if (!database) {
+    database = new Database(path.join(app.getPath('userData'), 'callcue.sqlite'));
+    database.pragma('journal_mode = WAL');
+    database.exec('CREATE TABLE IF NOT EXISTS question_history (id TEXT PRIMARY KEY, question TEXT NOT NULL, answer TEXT NOT NULL, source_path TEXT, created_at TEXT NOT NULL);');
   }
-  return ormPromise;
+  return database;
 }
-
-export async function closeDatabase() {
-  if (ormPromise) {
-    const orm = await ormPromise;
-    await orm.close(true);
-    ormPromise = undefined;
-  }
-}
+export function closeDatabase() { if (database) { database.close(); database = undefined; } }
