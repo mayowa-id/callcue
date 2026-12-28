@@ -5,6 +5,7 @@
   "main": "./out/main/index.js",
   "author": "CallCue",
   "license": "MIT",
+  "engines": { "node": ">=22 <26" },
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
@@ -13,21 +14,21 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mikro-orm/core": "^6.4.16",
-    "@mikro-orm/sqlite": "^6.4.16",
-    "@vitejs/plugin-react": "latest",
-    "electron": "latest",
+    "@vitejs/plugin-react": "5.0.4",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "sql.js": "^1.13.0"
   },
   "devDependencies": {
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/sql.js": "^1.4.9",
+    "electron": "latest",
     "electron-builder": "latest",
     "electron-vite": "^6.0.0",
     "typescript": "latest",
-    "vite": "latest",
+    "vite": "7.2.2",
     "vitest": "^5.1.2"
   },
   "build": {
@@ -36,9 +37,8 @@
     "directories": {
       "output": "release"
     },
-    "files": [
-      "out/**/*"
-    ],
+    "files": ["out/**/*"],
+    "extraResources": [{"from": "node_modules/sql.js/dist/sql-wasm.wasm", "to": "sql-wasm.wasm"}],
     "win": {
       "target": "nsis"
     },

@@ -1,26 +1,43 @@
 # CallCue
 
-CallCue is a Windows-first Electron desktop app that searches local Markdown and text project context using transparent keyword retrieval. It shows the matching source and can keep the latest cue in an always-on-top floating window.
+CallCue is a Windows Electron app that searches local Markdown/text project context and displays concise, source-linked cues in an optional always-on-top window.
 
-## Run and build
+## Features
 
-Requires Node.js 20+. Run `npm install`, then `npm run dev`. Run `npm test` for the deterministic retrieval tests. Create a Windows NSIS installer with `npm run build:win`; output is written to `release/`.
+- Native project-folder selection and safe `.md`/`.txt` indexing
+- Transparent local keyword retrieval with source paths
+- Floating cue window and recent-question history
+- Local SQLite persistence through `sql.js` WebAssembly
 
-The included `demo/callcue-demo-project` folder is safe sample context for the first smoke test. Ask questions such as “Which database does the application use?” and “How are duplicate transactions prevented?”.
+## Stack and architecture
 
-## Architecture and security
+Electron, React, TypeScript, Electron Vite and `sql.js`. The renderer calls a narrow typed `contextBridge`; the main process handles IPC, file access, retrieval, SQLite, history and windows. No project data is uploaded.
 
-React renderer → narrow typed contextBridge preload → Electron main process. File access, indexing, ranking, history and native windows remain in the main process. Only `.md` and `.txt` files are read, generated/hidden directories and symlinks are ignored, and file/count/total-size limits apply. No project data leaves the machine.
+Security includes context isolation, disabled Node integration, restricted IPC, path checks, symlink rejection, generated-directory exclusions, and file/count/size limits.
 
-## Windows smoke test
+## Development and build
 
-1. Run `npm run build:win`.
-2. Install the generated `.exe` from `release/`.
-3. Stop the development server and launch CallCue from the installed shortcut.
-4. Select `demo/callcue-demo-project`, ask a matching and unrelated question, and verify the source path.
-5. Show, move, hide, and close the floating cue.
-6. Restart the app and verify recent history remains available.
+Use Node.js 22 LTS:
 
-## Limitations
+```bash
+npm install
+npm run dev
+npm test
+npm run build:win
+```
 
-Version 1 uses keyword matching, not AI, transcription, cloud sync or semantic search. The installer and Windows manual test should be run on the target machine before claiming release evidence.
+The Windows NSIS installer is created in `release/`. Install `CallCue Setup 1.0.0.exe`, then stop the dev server and launch the installed app.
+
+## Smoke test
+
+Select `demo/callcue-demo-project` and ask:
+
+- “Which database does the application use?” → `architecture.md`
+- “How are duplicate transactions prevented?” → `payments.md`
+- “Where is the application deployed?” → `operations.txt`
+
+Also test an unrelated question, the floating cue, canceling the folder picker, clearing history, and restarting the installed app to confirm history persists.
+
+## Limitations and evidence
+
+CallCue uses deterministic keyword retrieval; it is not AI-powered and has no cloud sync, transcription or semantic search. The installer is unsigned, so Windows SmartScreen may warn. For assessment evidence, include the installer, main-window and floating-cue screenshots, a short usage recording, and the Windows machine/test results.

@@ -1,23 +1,5 @@
-import { randomUUID } from 'node:crypto';
-import { getDatabase } from './database';
-import { QuestionHistory } from './entities/question-history';
-
-export async function listHistory(): Promise<QuestionHistory[]> {
-  const orm = await getDatabase();
-  return orm.em.fork().find(QuestionHistory, {}, { orderBy: { createdAt: 'DESC' }, limit: 20 });
-}
-
-export async function addHistory(input: { question: string; answer: string; sourcePath?: string | null }) {
-  const orm = await getDatabase();
-  const em = orm.em.fork();
-  em.create(QuestionHistory, { id: randomUUID(), ...input, sourcePath: input.sourcePath ?? undefined });
-  await em.flush();
-  const old = await em.find(QuestionHistory, {}, { orderBy: { createdAt: 'DESC' }, offset: 20 });
-  if (old.length) { em.remove(old); await em.flush(); }
-}
-
-export async function clearHistory() {
-  const orm = await getDatabase();
-  const em = orm.em.fork();
-  await em.nativeDelete(QuestionHistory, {});
-}
+import { randomUUID } from 'node:crypto'; import { getDatabase, persistDatabase } from './database';
+export interface StoredHistory{id:string;question:string;answer:string;sourcePath:string|null;createdAt:string}
+export async function listHistory():Promise<StoredHistory[]>{const db=await getDatabase();const result=db.exec('SELECT id, question, answer, source_path, created_at FROM question_history ORDER BY created_at DESC LIMIT 20');if(!result.length)return[];return result[0].values.map(([id,question,answer,sourcePath,createdAt])=>({id:String(id),question:String(question),answer:String(answer),sourcePath:sourcePath===null?null:String(sourcePath),createdAt:String(createdAt)}));}
+export async function addHistory(input:{question:string;answer:string;sourcePath?:string|null}){const question=input.question.trim(),answer=input.answer.trim();if(!question||!answer)return;const db=await getDatabase();const stmt=db.prepare('INSERT INTO question_history (id, question, answer, source_path, created_at) VALUES (?, ?, ?, ?, ?)');stmt.run([randomUUID(),question,answer,input.sourcePath??null,new Date().toISOString()]);stmt.free();db.run('DELETE FROM question_history WHERE id NOT IN (SELECT id FROM question_history ORDER BY created_at DESC LIMIT 20)');await persistDatabase();}
+export async function clearHistory(){const db=await getDatabase();db.run('DELETE FROM question_history');await persistDatabase();}
