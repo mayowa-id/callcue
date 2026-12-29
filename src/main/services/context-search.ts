@@ -16,7 +16,7 @@ export function tokenize(value: string): string[] {
 
 export function searchContext(question: string, passages: ContextPassage[]): CueResult {
   const queryTerms = tokenize(question);
-  if (!queryTerms.length) return { answer: 'Ask a question about the indexed project.', sourcePath: null, matchedText: null, score: 0 };
+  if (!queryTerms.length) return { answer: 'Ask a question about the indexed project.', sourcePath: null, matchedText: null, score: 0, matchedTerms: [], confidence: 'none' };
   let best: (ContextPassage & { score: number }) | undefined;
   for (const passage of passages) {
     const hits = queryTerms.filter(term => passage.terms.includes(term)).length;
@@ -24,6 +24,7 @@ export function searchContext(question: string, passages: ContextPassage[]): Cue
     const score = hits + phraseBonus;
     if (!best || score > best.score) best = { ...passage, score };
   }
-  if (!best || best.score < 1) return { answer: 'No relevant project context was found.', sourcePath: null, matchedText: null, score: 0 };
-  return { answer: best.text, sourcePath: best.sourcePath, matchedText: best.text, score: best.score };
+  if (!best || best.score < 1) return { answer: 'No relevant project context was found.', sourcePath: null, matchedText: null, score: 0, matchedTerms: [], confidence: 'none' };
+  const matchedTerms = queryTerms.filter(term => best!.terms.includes(term));
+  return { answer: best.text, sourcePath: best.sourcePath, matchedText: best.text, score: best.score, matchedTerms, confidence: best.score >= 2 ? 'strong' : 'possible' };
 }
