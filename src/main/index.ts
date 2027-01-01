@@ -5,6 +5,7 @@ import { searchContext, tokenize } from './services/context-search';
 import { addHistory, clearHistory, listHistory } from '../../backend/src/history-repository';
 import { closeDatabase } from '../../backend/src/database';
 import { listProjects, saveProject } from '../../backend/src/project-repository';
+import { searchHistory } from '../../backend/src/history-repository';
 let main: BrowserWindow; let cue: BrowserWindow | null = null; let latestCue: CueResult | null = null; let cueTheme: 'light'|'dark' = 'light'; let passages: {text:string; sourcePath:string; terms:string[]}[]=[]; let root='';
 const terms = tokenize;
 const insideRoot=(candidate:string, base:string)=>{const relative=path.relative(base,candidate); return relative===''||(!relative.startsWith('..'+path.sep)&&relative!=='..'&&!path.isAbsolute(relative));};
