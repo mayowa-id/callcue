@@ -30,6 +30,8 @@ The Windows NSIS installer is created in `release/`. Install `CallCue Setup 1.0.
 
 ## Smoke test
 
+Project profiles and history search are being introduced incrementally on the `project-profiles` branch.
+
 Select `demo/callcue-demo-project` and ask:
 
 - “Which database does the application use?” → `architecture.md`
